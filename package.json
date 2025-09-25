@@ -1,0 +1,42 @@
+{
+  "name": "function-hall-booking-system",
+  "version": "1.0.0",
+  "description": "A complete function hall booking management system with frontend and backend",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js",
+    "install-deps": "npm install",
+    "setup": "node backend/setup.js"
+  },
+  "keywords": [
+    "function-hall",
+    "booking-system",
+    "event-management",
+    "nodejs",
+    "express",
+    "mysql"
+  ],
+  "author": "Function Hall Team",
+  "license": "MIT",
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "mysql2": "^3.6.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-username/function-hall-booking-system.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/function-hall-booking-system/issues"
+  },
+  "homepage": "https://github.com/your-username/function-hall-booking-system#readme"
+}

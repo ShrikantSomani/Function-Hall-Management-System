@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏛️ Function Hall Management</h1>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="booking.html">Book Now</a>
+        <a href="login.html" class="active">Admin Login</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="login-section">
+        <div class="login-container">
+          <h2>🔐 Admin Login</h2>
+          <p>Enter your credentials to access the admin panel</p>
+          
+          <form id="loginForm" class="login-form">
+            <div class="form-group">
+              <label for="username">Username</label>
+              <input type="text" id="username" required placeholder="Enter username">
+              <div class="error-message" id="usernameError"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input type="password" id="password" required placeholder="Enter password">
+              <div class="error-message" id="passwordError"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="loginBtn">
+              <span id="btnText">Login</span>
+              <span id="btnLoader" class="loader" style="display: none;">⏳</span>
+            </button>
+          </form>
+
+          <div id="loginStatus" class="status-message" style="display: none;">
+            <div id="statusContent"></div>
+          </div>
+
+          <div class="demo-credentials">
+            <h4>Demo Credentials:</h4>
+            <p><strong>Username:</strong> admin</p>
+            <p><strong>Password:</strong> admin123</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2024 Function Hall Management. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    // Check if already logged in
+    if (localStorage.getItem("isAdmin") === "true") {
+      window.location.href = "admin.html";
+    }
+
+    // Form validation
+    function validateLoginForm() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      let isValid = true;
+
+      // Clear previous errors
+      document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+
+      // Username validation
+      if (!username) {
+        document.getElementById('usernameError').textContent = 'Username is required';
+        isValid = false;
+      }
+
+      // Password validation
+      if (!password) {
+        document.getElementById('passwordError').textContent = 'Password is required';
+        isValid = false;
+      }
+
+      return isValid;
+    }
+
+    // Show status message
+    function showStatus(message, type) {
+      const statusDiv = document.getElementById('loginStatus');
+      const statusContent = document.getElementById('statusContent');
+      
+      statusContent.innerHTML = message;
+      statusDiv.className = `status-message ${type}`;
+      statusDiv.style.display = 'block';
+      
+      // Auto hide after 5 seconds for errors
+      if (type === 'error') {
+        setTimeout(() => {
+          statusDiv.style.display = 'none';
+        }, 5000);
+      }
+    }
+
+    // Show loading state
+    function setLoading(loading) {
+      const loginBtn = document.getElementById('loginBtn');
+      const btnText = document.getElementById('btnText');
+      const btnLoader = document.getElementById('btnLoader');
+      
+      if (loading) {
+        loginBtn.disabled = true;
+        btnText.style.display = 'none';
+        btnLoader.style.display = 'inline';
+      } else {
+        loginBtn.disabled = false;
+        btnText.style.display = 'inline';
+        btnLoader.style.display = 'none';
+      }
+    }
+
+    // Login form submission
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      if (!validateLoginForm()) {
+        return;
+      }
+
+      setLoading(true);
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+
+      try {
+        const response = await fetch("/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          showStatus(`
+            <div class="success-icon">✅</div>
+            <div>
+              <h3>Login Successful!</h3>
+              <p>Redirecting to admin panel...</p>
+            </div>
+          `, 'success');
+          
+          localStorage.setItem("isAdmin", "true");
+          setTimeout(() => {
+            window.location.href = "admin.html";
+          }, 1500);
+        } else {
+          showStatus(`
+            <div class="error-icon">❌</div>
+            <div>
+              <h3>Login Failed</h3>
+              <p>${result.error || 'Invalid credentials'}</p>
+            </div>
+          `, 'error');
+        }
+      } catch (error) {
+        showStatus(`
+          <div class="error-icon">❌</div>
+          <div>
+            <h3>Network Error</h3>
+            <p>Please check your internet connection and try again.</p>
+          </div>
+        `, 'error');
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>

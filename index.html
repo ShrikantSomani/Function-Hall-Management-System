@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Function Hall Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏛️ Function Hall Management</h1>
+      <nav>
+        <a href="index.html" class="active">Home</a>
+        <a href="booking.html">Book Now</a>
+        <a href="login.html">Admin Login</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h2>Welcome to Our Function Hall</h2>
+        <p>Book your hall easily with just one click. Perfect for weddings, corporate events, and celebrations.</p>
+        <div class="cta-buttons">
+          <a href="booking.html" class="btn btn-primary">Book Now</a>
+          <a href="login.html" class="btn btn-secondary">Admin Panel</a>
+        </div>
+      </section>
+
+      <section class="features">
+        <h3>Why Choose Our Function Hall?</h3>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon">👥</div>
+            <h4>Large Capacity</h4>
+            <p>Accommodates up to 500 guests comfortably</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🎵</div>
+            <h4>Modern Amenities</h4>
+            <p>State-of-the-art sound system and lighting</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🍽️</div>
+            <h4>Catering Services</h4>
+            <p>Professional catering options available</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📅</div>
+            <h4>Easy Booking</h4>
+            <p>Simple online booking system</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats" id="stats">
+        <h3>Hall Statistics</h3>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number" id="totalBookings">-</div>
+            <div class="stat-label">Total Bookings</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="totalGuests">-</div>
+            <div class="stat-label">Total Guests</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="avgGuests">-</div>
+            <div class="stat-label">Average Guests</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2024 Function Hall Management. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    // Load statistics
+    async function loadStats() {
+      try {
+        const response = await fetch('/stats');
+        if (response.ok) {
+          const stats = await response.json();
+          document.getElementById('totalBookings').textContent = stats.totalBookings || 0;
+          document.getElementById('totalGuests').textContent = stats.totalGuests || 0;
+          document.getElementById('avgGuests').textContent = Math.round(stats.avgGuests) || 0;
+        }
+      } catch (error) {
+        console.error('Error loading stats:', error);
+      }
+    }
+
+    // Load stats on page load
+    document.addEventListener('DOMContentLoaded', loadStats);
+  </script>
+</body>
+</html>

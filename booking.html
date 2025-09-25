@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Function Hall</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏛️ Function Hall Management</h1>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="booking.html" class="active">Book Now</a>
+        <a href="login.html">Admin Login</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="booking-section">
+        <h2>📅 Hall Booking Form</h2>
+        <p>Fill out the form below to book our function hall for your special event.</p>
+        
+        <form id="bookingForm" class="booking-form">
+          <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input type="text" id="name" name="name" required placeholder="Enter your full name">
+            <div class="error-message" id="nameError"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="date">Event Date *</label>
+            <input type="date" id="date" name="date" required>
+            <div class="error-message" id="dateError"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="guests">Number of Guests *</label>
+            <input type="number" id="guests" name="guests" min="1" max="500" required placeholder="Enter number of guests">
+            <div class="error-message" id="guestsError"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="submitBtn">
+            <span id="btnText">Submit Booking</span>
+            <span id="btnLoader" class="loader" style="display: none;">⏳</span>
+          </button>
+        </form>
+
+        <div id="bookingStatus" class="status-message" style="display: none;">
+          <div id="statusContent"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2024 Function Hall Management. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    // Set minimum date to today
+    document.getElementById('date').min = new Date().toISOString().split('T')[0];
+
+    // Form validation
+    function validateForm() {
+      const name = document.getElementById('name').value.trim();
+      const date = document.getElementById('date').value;
+      const guests = parseInt(document.getElementById('guests').value);
+
+      let isValid = true;
+
+      // Clear previous errors
+      document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+
+      // Name validation
+      if (!name) {
+        document.getElementById('nameError').textContent = 'Name is required';
+        isValid = false;
+      } else if (name.length < 2) {
+        document.getElementById('nameError').textContent = 'Name must be at least 2 characters';
+        isValid = false;
+      }
+
+      // Date validation
+      if (!date) {
+        document.getElementById('dateError').textContent = 'Date is required';
+        isValid = false;
+      } else {
+        const selectedDate = new Date(date);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        if (selectedDate < today) {
+          document.getElementById('dateError').textContent = 'Date must be in the future';
+          isValid = false;
+        }
+      }
+
+      // Guests validation
+      if (!guests || isNaN(guests)) {
+        document.getElementById('guestsError').textContent = 'Number of guests is required';
+        isValid = false;
+      } else if (guests < 1) {
+        document.getElementById('guestsError').textContent = 'Must have at least 1 guest';
+        isValid = false;
+      } else if (guests > 500) {
+        document.getElementById('guestsError').textContent = 'Maximum 500 guests allowed';
+        isValid = false;
+      }
+
+      return isValid;
+    }
+
+    // Show status message
+    function showStatus(message, type) {
+      const statusDiv = document.getElementById('bookingStatus');
+      const statusContent = document.getElementById('statusContent');
+      
+      statusContent.innerHTML = message;
+      statusDiv.className = `status-message ${type}`;
+      statusDiv.style.display = 'block';
+      
+      // Auto hide after 5 seconds
+      setTimeout(() => {
+        statusDiv.style.display = 'none';
+      }, 5000);
+    }
+
+    // Show loading state
+    function setLoading(loading) {
+      const submitBtn = document.getElementById('submitBtn');
+      const btnText = document.getElementById('btnText');
+      const btnLoader = document.getElementById('btnLoader');
+      
+      if (loading) {
+        submitBtn.disabled = true;
+        btnText.style.display = 'none';
+        btnLoader.style.display = 'inline';
+      } else {
+        submitBtn.disabled = false;
+        btnText.style.display = 'inline';
+        btnLoader.style.display = 'none';
+      }
+    }
+
+    // Form submission
+    document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      if (!validateForm()) {
+        return;
+      }
+
+      setLoading(true);
+
+      const formData = {
+        name: document.getElementById('name').value.trim(),
+        date: document.getElementById('date').value,
+        guests: parseInt(document.getElementById('guests').value)
+      };
+
+      try {
+        const response = await fetch('/book', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          showStatus(`
+            <div class="success-icon">✅</div>
+            <div>
+              <h3>Booking Successful!</h3>
+              <p>Your booking has been confirmed. Booking ID: #${result.bookingId}</p>
+              <p>We will contact you soon with more details.</p>
+            </div>
+          `, 'success');
+          
+          // Reset form
+          this.reset();
+        } else {
+          showStatus(`
+            <div class="error-icon">❌</div>
+            <div>
+              <h3>Booking Failed</h3>
+              <p>${result.error || 'An error occurred. Please try again.'}</p>
+            </div>
+          `, 'error');
+        }
+      } catch (error) {
+        showStatus(`
+          <div class="error-icon">❌</div>
+          <div>
+            <h3>Network Error</h3>
+            <p>Please check your internet connection and try again.</p>
+          </div>
+        `, 'error');
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>
